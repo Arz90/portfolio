@@ -1,83 +1,3 @@
-// Scroll suave para enlaces internos
-document.querySelectorAll('a[href^="#"]').forEach((enlace) => {
-  enlace.addEventListener("click", function (e) {
-    e.preventDefault();
-    const destino = document.querySelector(this.getAttribute("href"));
-    if (destino) {
-      destino.scrollIntoView({ behavior: "smooth" });
-    }
-  });
-});
-
-// Animación flip para Herramientas
-function flipTo(category) {
-  const card = document.getElementById("herramientas-card");
-  const content = document.getElementById("flip-content");
-  card.classList.add("flipped");
-
-  let icons = "";
-  let title = "";
-
-  switch (category) {
-    case "desarrollo":
-      title = `<span data-lang="hab-desarrollo">${translations[currentLanguage]["hab-desarrollo"]}</span>`;
-      icons = `
-        <i class="devicon-vscode-plain colored fa-2x"></i>
-        <i class="devicon-git-plain colored fa-2x"></i>
-        <i class="devicon-prettier-plain colored fa-2x"></i>
-        <i class="devicon-postman-plain colored fa-2x"></i>
-        <i class="devicon-mongodb-plain colored fa-2x"></i>
-      `;
-      break;
-    case "diseño":
-      title = `<span data-lang="hab-diseno">${translations[currentLanguage]["hab-diseno"]}</span>`;
-      icons = `
-        <i class="devicon-figma-plain colored fa-2x"></i>
-        <i class="devicon-bootstrap-plain colored fa-2x"></i>
-        <i class="devicon-fontawesome-plain colored fa-2x"></i>
-        <i class="devicon-devicon-plain colored fa-2x"></i>
-        <i class="devicon-html5-plain colored fa-2x"></i> <!-- para AdminLTE -->
-      `;
-      break;
-    case "colaboracion":
-      title = `<span data-lang="hab-colaboracion">${translations[currentLanguage]["hab-colaboracion"]}</span>`;
-      icons = `
-        <i class="devicon-github-original colored fa-2x"></i>
-        <i class="devicon-vercel-plain colored fa-2x"></i>
-        <i class="devicon-jira-plain colored fa-2x"></i>
-        <i class="devicon-slack-plain colored fa-2x"></i>
-      `;
-      break;
-    case "entornos":
-      title = `<span data-lang="hab-entornos">${translations[currentLanguage]["hab-entornos"]}</span>`;
-      icons = `
-        <i class="devicon-chrome-plain colored fa-2x"></i>
-        <p class="mt-2" data-lang="hab-entornos-desc">${translations[currentLanguage]["hab-entornos-desc"]}</p>
-      `;
-      break;
-  }
-
-  content.innerHTML = `<h4>${title}</h4><div class="mt-3">${icons}</div>`;
-}
-
-// Flip Cards - Volteo
-function flipBack() {
-  const card = document.getElementById("herramientas-card");
-  const front = card.querySelector(".front");
-  const flipContent = document.getElementById("flip-content");
-
-  // Limpia el contenido dinámico del reverso
-  flipContent.innerHTML = "";
-
-  // Reinicia animación de entrada en la cara frontal
-  front.classList.remove("fade-in");
-  void front.offsetWidth; // fuerza reflow
-  front.classList.add("fade-in");
-
-  // Ejecuta el giro
-  card.classList.remove("flipped");
-}
-
 // Contacto - formulario para enviar email
 (function () {
   emailjs.init("ud-FQw6PDoE2yXAxt"); // aquí va tu Public Key de EmailJS
@@ -100,6 +20,9 @@ document
       minute: "2-digit", // minutos con dos dígitos
     }).format(ahora);
 
+    const btnEnviar = document.getElementById("btn-enviar");
+    btnEnviar.disabled = true;
+
     emailjs.sendForm("cv_adrianromero", "template_anxrjcu", this).then(
       () => {
         Swal.fire({
@@ -114,32 +37,35 @@ document
         Swal.fire({
           icon: "error",
           title: translations[currentLanguage]["contacto-error-titulo"],
-          text: translations[currentLanguage]["contacto-error-texto"],
+          html: translations[currentLanguage]["contacto-error-texto"],
           confirmButtonColor: "#fdd835",
         });
         console.error("EmailJS error:", error);
       }
-    );
+    ).finally(() => {
+      btnEnviar.disabled = false;
+    });
   });
 
 // Cerrar menú hamburguesa al hacer click en cualquier enlace
 document.querySelectorAll(".navbar-nav .nav-link").forEach((link) => {
   link.addEventListener("click", function () {
     const navbarCollapse = document.getElementById("navbarNav");
-    const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
-      toggle: false,
-    });
-    bsCollapse.hide();
+    if (navbarCollapse.classList.contains("show")) {
+      bootstrap.Collapse.getOrCreateInstance(navbarCollapse).hide();
+    }
   });
 });
 
 // Sistema de idiomas
-let currentLanguage = "es";
+let currentLanguage = localStorage.getItem("lang") || "es";
 
 function toggleLanguage() {
   currentLanguage = currentLanguage === "es" ? "en" : "es";
+  localStorage.setItem("lang", currentLanguage);
   document.getElementById("current-lang").textContent =
     currentLanguage === "es" ? "Es" : "En";
+  document.documentElement.lang = currentLanguage;
   translatePage();
 }
 
@@ -153,3 +79,9 @@ function translatePage() {
     }
   });
 }
+
+// Aplicar idioma guardado al cargar la página
+document.getElementById("current-lang").textContent =
+  currentLanguage === "es" ? "Es" : "En";
+document.documentElement.lang = currentLanguage;
+translatePage();
