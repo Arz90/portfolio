@@ -78,6 +78,12 @@ function translatePage() {
       el.innerHTML = translations[currentLanguage][key];
     }
   });
+
+  // El CV se descarga en el idioma de la web
+  document.getElementById("cv-link").href =
+    currentLanguage === "es"
+      ? "assets/CV-Adrian-Romero-Zamora.pdf"
+      : "assets/CV-Adrian-Romero-Zamora-EN.pdf";
 }
 
 // Aplicar idioma guardado al cargar la página
